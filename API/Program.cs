@@ -1,7 +1,12 @@
 using Microsoft.Extensions.Options;
 using Persistence;
+using Stripe;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Stripe API key
+StripeConfiguration.ApiKey =
+builder.Configuration["Stripe:SecretKey"];
 
 // Add CORS services which allows for requests from react and the API
 builder.Services.AddCors(options =>
