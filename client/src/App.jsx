@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import ProductList from "./components/ProductList";
 import ProductDetail from "./components/ProductDetail";
 import CartButton from "./components/Cart/CartButton";
@@ -7,6 +7,7 @@ import Cart from "./components/Cart/Cart";
 import Checkout from "./components/Checkout/Checkout";
 import OrderSuccess from "./components/Checkout/OrderSuccess";
 import "./App.css";
+import CheckoutCancelled from "./components/Checkout/CheckoutCancelled";
 
 //This builds the header, route links, and the footer
 function App(){
@@ -67,10 +68,11 @@ function App(){
       );
     };
     
-    //Clear entire cart
-    const clearCart = () => {
+    //Clear entire cart. useCallback keeps the same function bewteen renders,
+    // so OrderSuccess can list it as an effect dependency
+    const clearCart = useCallback(() => {
       setCartItems([]);
-    };
+    }, []);
 
     //Calculate cart total (handles sale prices)
     const getCartTotal = () => {
@@ -110,11 +112,13 @@ function App(){
               <Checkout 
               cartItems={cartItems}
               cartTotal={getCartTotal()}
-              //yellow?
-              clearCart={clearCart}
               />}
             />
-            <Route path="/order/success" element={<OrderSuccess/>}/>
+            <Route path="/order/success" element=
+            {<OrderSuccess
+            clearCart={clearCart}
+            />}/>
+            <Route path ="/checkout/cancelled" element={<CheckoutCancelled/>}/>
           </Routes>
         </main>
 
